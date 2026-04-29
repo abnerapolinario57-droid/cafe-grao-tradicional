@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafeteria Gourmet - Painel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --cafe: #4b2e24; --ouro: #c8a165; --creme: #f5efe6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { background: #2b1a14; color: #fff; min-height: 100vh; }
+
+        /* HEADER */
+        header { 
+            background: var(--cafe); padding: 15px 5%; 
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--ouro);
+        }
+        .logout-btn { color: var(--ouro); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--ouro); padding: 5px 10px; border-radius: 5px; }
+
+        /* LAYOUT */
+        .main-container { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 20px 5%; max-width: 1300px; margin: auto; }
+        @media (min-width: 1000px) { .main-container { grid-template-columns: 2fr 1fr; } }
+
+        /* PRODUTOS */
+        .grid-produtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .card { 
+            background: var(--creme); color: var(--cafe); padding: 20px; border-radius: 20px; 
+            text-align: center; position: relative; transition: 0.3s; cursor: pointer;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+        .btn-add { background: var(--cafe); color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .info-badge { position: absolute; top: 10px; right: 10px; background: var(--ouro); color: white; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; }
+
+        /* LATERAL */
+        .painel { background: var(--creme); color: var(--cafe); padding: 20px; border-radius: 20px; margin-bottom: 20px; }
+        .painel h4 { border-bottom: 2px solid var(--cafe); margin-bottom: 15px; padding-bottom: 5px; }
+        .item-carrinho { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .historico-item { font-size: 0.8rem; padding: 10px; border-bottom: 1px solid #ddd; }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--creme); color: var(--cafe); padding: 30px; border-radius: 20px; max-width: 400px; width: 90%; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div><h3 id="boasVindas">Café Gourmet</h3></div>
+    <a href="#" class="logout-btn" onclick="logout()">Sair</a>
+</header>
+
+<div class="main-container">
+    <section>
+        <div class="grid-produtos">
+            <div class="card" onclick="abrirInfo('500g')">
+                <span class="info-badge">i</span>
+                <img src="cafe-500g.png" onerror="this.src='https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?w=200'">
+                <h4>Grãos de Café 500g</h4>
+                <p>R$ 24.99</p>
+                <button class="btn-add" onclick="event.stopPropagation(); adicionar('Grãos de Café 500g', 24.99)">Adicionar</button>
+            </div>
+            <div class="card" onclick="abrirInfo('1kg')">
+                <span class="info-badge">i</span>
+                <img src="cafe-1kg.png" onerror="this.src='https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=200'">
+                <h4>Grãos de Café 1kg</h4>
+                <p>R$ 39.99</p>
+                <button class="btn-add" onclick="event.stopPropagation(); adicionar('Grãos de Café 1kg', 39.99)">Adicionar</button>
+            </div>
+            <div class="card" onclick="abrirInfo('Affogato')">
+                <span class="info-badge">i</span>
+                <img src="cafe-Affogato.png" onerror="this.src='https://images.unsplash.com/photo-1580915411954-282cb1b0d780?w=200'">
+                <h4>Café Affogato</h4>
+                <p>R$ 29.99</p>
+                <button class="btn-add" onclick="event.stopPropagation(); adicionar('Café Affogato', 29.99)">Adicionar</button>
+            </div>
+        </div>
+    </section>
+
+    <aside>
+        <div class="painel">
+            <h4>🛒 Seu Carrinho</h4>
+            <div id="listaCarrinho"></div>
+            <hr style="margin: 10px 0;">
+            <p><strong>Total: R$ <span id="totalTxt">0.00</span></strong></p>
+            <div style="display: flex; gap: 5px; margin-top: 10px;">
+                <button class="btn-add" onclick="finalizar('pix')">PIX</button>
+                <button class="btn-add" onclick="finalizar('cartao')">Cartão</button>
+            </div>
+        </div>
+
+        <div class="painel">
+            <h4>📜 Histórico</h4>
+            <div id="listaHistorico" style="max-height: 200px; overflow-y: auto;">
+                <p style="font-size: 0.8rem; opacity: 0.5;">Sem pedidos realizados.</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div id="modalInfo" class="modal" onclick="fecharModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 id="mTitulo"></h3>
+        <p id="mDesc" style="margin: 15px 0; font-size: 0.9rem;"></p>
+        <button class="btn-add" onclick="fecharModal()">Fechar</button>
+    </div>
+</div>
+
+<script>
+/* 1. CONTROLE DE ACESSO */
+const usuarioAtivo = JSON.parse(localStorage.getItem("usuarioLogado"));
+if(!usuarioAtivo) window.location.href = "login.html";
+document.getElementById("boasVindas").innerText = `☕ Olá, ${usuarioAtivo.usuario}`;
+
+/* 2. DADOS DOS PRODUTOS (CHAVES AJUSTADAS) */
+const detalhes = {
+    '500g': { t: "Grãos de Café 500g", d: "Torra média, notas de chocolate e caramelo. Ideal para coado manual e prensa francesa." },
+    '1kg': { t: "Grãos de Café 1kg", d: "Grãos 100% Arábica selecionados. Sabor encorpado, aroma intenso e baixa acidez." },
+    'Affogato': { t: "Café Affogato", d: "Uma deliciosa combinação de espresso quente despejado sobre uma bola de sorvete de baunilha premium." }
+};
+
+/* 3. LÓGICA DO CARRINHO */
+let carrinho = JSON.parse(localStorage.getItem(`cart_${usuarioAtivo.usuario}`)) || [];
+
+function adicionar(nome, preco) {
+    carrinho.push({ nome, preco });
+    atualizarTudo();
+}
+
+function remover(index) {
+    carrinho.splice(index, 1);
+    atualizarTudo();
+}
+
+function atualizarTudo() {
+    localStorage.setItem(`cart_${usuarioAtivo.usuario}`, JSON.stringify(carrinho));
+    
+    const lista = document.getElementById("listaCarrinho");
+    let total = 0;
+    lista.innerHTML = carrinho.length === 0 ? "<p style='font-size:0.8rem; opacity:0.5'>Vazio...</p>" : "";
+    
+    carrinho.forEach((item, index) => {
+        total += item.preco;
+        lista.innerHTML += `
+            <div class="item-carrinho">
+                <span>${item.nome}</span>
+                <span>R$ ${item.preco.toFixed(2)} <button onclick="remover(${index})" style="color:red; background:none; border:none; cursor:pointer; font-weight:bold; margin-left:5px">✕</button></span>
+            </div>`;
+    });
+    
+    document.getElementById("totalTxt").innerText = total.toFixed(2);
+    localStorage.setItem("valorCompra", total.toFixed(2));
+    carregarHistorico();
+}
+
+/* 4. HISTÓRICO */
+function carregarHistorico() {
+    const hist = JSON.parse(localStorage.getItem(`history_${usuarioAtivo.usuario}`)) || [];
+    const divHist = document.getElementById("listaHistorico");
+    if(hist.length > 0) {
+        divHist.innerHTML = hist.reverse().map(p => `
+            <div class="historico-item">
+                <strong>Pedido #${p.id}</strong> - R$ ${p.valor}<br>
+                <small>${p.data} (${p.metodo})</small>
+            </div>
+        `).join('');
+    }
+}
+
+/* 5. MODAL E NAVEGAÇÃO */
+function abrirInfo(key) {
+    if(detalhes[key]) {
+        document.getElementById("mTitulo").innerText = detalhes[key].t;
+        document.getElementById("mDesc").innerText = detalhes[key].d;
+        document.getElementById("modalInfo").style.display = "flex";
+    }
+}
+
+function fecharModal() { document.getElementById("modalInfo").style.display = "none"; }
+
+function finalizar(tipo) {
+    if(carrinho.length === 0) return alert("Carrinho vazio!");
+    // Certifique-se que os arquivos pix.html e cartão.html existem na mesma pasta
+    window.location.href = tipo === 'pix' ? 'pix.html' : 'cartão.html';
+}
+
+function logout() {
+    localStorage.removeItem("usuarioLogado");
+    window.location.href = "login.html";
+}
+
+// Inicialização
+atualizarTudo();
+</script>
+</body>
+</html>

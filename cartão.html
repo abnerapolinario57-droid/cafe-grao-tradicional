@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Pagamento - Cartão</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ... Estilos similares ao anterior para consistência ... */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #2b1a14; display: flex; align-items: center; justify-content: center; height: 100vh; color: #4b2e24; }
+        .box { background: #f5efe6; padding: 30px; border-radius: 20px; width: 380px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+        h3 { margin-bottom: 20px; text-align: center; }
+        input { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #c8a165; }
+        .row { display: flex; gap: 10px; }
+        .btn-pay { width: 100%; padding: 15px; background: #4b2e24; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-back { width: 100%; background: none; border: none; color: #6f4e37; cursor: pointer; margin-top: 10px; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>Pagamento com Cartão</h3>
+        <input id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19">
+        <input id="cardName" placeholder="Nome Impresso no Cartão">
+        <div class="row">
+            <input id="cardDate" placeholder="MM/AA" maxlength="5">
+            <input id="cardCvv" placeholder="CVV" maxlength="3">
+        </div>
+        <p style="margin-bottom: 15px; font-weight: 600;">Total: R$ <span id="valTotal">0.00</span></p>
+        <button class="btn-pay" onclick="processarPagamento()">Finalizar Compra</button>
+        <button class="btn-back" onclick="location.href='index.html'">Cancelar e Voltar</button>
+    </div>
+
+    <script>
+        // Preencher valor
+        const total = localStorage.getItem("valorCompra") || "0.00";
+        document.getElementById("valTotal").innerText = total;
+
+        // Máscara Número Cartão
+        document.getElementById("cardNum").addEventListener("input", function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+        });
+
+        // Máscara Data
+        document.getElementById("cardDate").addEventListener("input", function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').replace(/(\d{2})(\d)/, '$1/$2');
+        });
+
+        function processarPagamento() {
+            const num = document.getElementById("cardNum").value;
+            const nome = document.getElementById("cardName").value;
+            if(num.length < 19 || nome.length < 3) return alert("Verifique os dados do cartão!");
+
+            alert("Pagamento Processado! Seu café está sendo preparado. ☕");
+            
+            // Limpar carrinho após compra
+            const user = JSON.parse(localStorage.getItem("usuarioLogado"));
+            localStorage.removeItem("cart_" + user.usuario);
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

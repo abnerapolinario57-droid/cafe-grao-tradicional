@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar Senha - Grão Tradicional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: #2b1a14;
+        }
+        .container {
+            background: #f5efe6; padding: 40px; border-radius: 24px;
+            width: 100%; max-width: 380px; text-align: center; border: 1px solid #c8a165;
+        }
+        h2 { color: #4b2e24; margin-bottom: 15px; }
+        p { font-size: 0.85rem; color: #6f4e37; margin-bottom: 20px; line-height: 1.5; }
+        input { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #e2d7c7; outline: none; margin-bottom: 15px; }
+        button { width: 100%; padding: 14px; background: #4b2e24; color: #fff; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; }
+        .back { display: block; margin-top: 20px; font-size: 0.8rem; color: #4b2e24; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Perdeu a chave?</h2>
+        <p>Digite seu e-mail cadastrado. Enviaremos um código de acesso para você criar uma nova senha.</p>
+        <input id="recoverEmail" type="email" placeholder="seuemail@exemplo.com">
+        <button onclick="handleRecover()">Enviar Instruções</button>
+        <a href="login.html" class="back">← Voltar para o Login</a>
+    </div>
+
+    <script>
+        function handleRecover() {
+            const email = document.getElementById("recoverEmail").value.trim().toLowerCase();
+            const users = JSON.parse(localStorage.getItem("usuarios") || "[]");
+            
+            const exists = users.find(u => u.email === email);
+            
+            if(exists) {
+                alert(`Um link de recuperação foi enviado para: ${email} (Simulação)`);
+                window.location.href = "login.html";
+            } else {
+                alert("E-mail não encontrado em nossa base de grãos.");
+            }
+        }
+    </script>
+</body>
+</html>

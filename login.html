@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Grão Tradicional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+        }
+        .box {
+            background: rgba(245, 239, 230, 0.98); padding: 40px; border-radius: 24px;
+            width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid #c8a165;
+        }
+        h2 { color: #4b2e24; margin-bottom: 25px; }
+        input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 12px; border: 2px solid #e2d7c7; outline: none; transition: 0.3s; }
+        input:focus { border-color: #c8a165; }
+        button { width: 100%; padding: 14px; background: #4b2e24; color: #fff; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; margin-top: 15px; }
+        .footer-links { margin-top: 20px; font-size: 0.85rem; color: #6f4e37; line-height: 1.8; }
+        .footer-links a { color: #4b2e24; font-weight: 600; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <img src="logo.png" style="width:100px; margin-bottom:10px;" onerror="this.style.display='none'">
+        <h2>Login</h2>
+        <input id="usuario" placeholder="Utilizador">
+        <input id="senha" type="password" placeholder="Palavra-passe">
+        <button onclick="fazerLogin()">Entrar</button>
+        <div class="footer-links">
+            <a href="esquecisenha.html">Esqueci-me da palavra-passe</a><br>
+            Não tem conta? <a href="cadastro.html">Criar Conta</a>
+        </div>
+    </div>
+
+    <script>
+        async function hash(s) {
+            const e = new TextEncoder();
+            const b = await crypto.subtle.digest("SHA-256", e.encode(s));
+            return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join("");
+        }
+
+        async function fazerLogin() {
+            const u = document.getElementById("usuario").value.trim();
+            const p = document.getElementById("senha").value;
+            const users = JSON.parse(localStorage.getItem("usuarios") || "[]");
+            const hashedP = await hash(p);
+            
+            const encontrou = users.find(user => user.usuario === u && user.senha === hashedP);
+
+            if(encontrou) {
+                // Cria a sessão do utilizador
+                localStorage.setItem("usuarioLogado", JSON.stringify({usuario: encontrou.usuario, email: encontrou.email}));
+                window.location.href = "index.html";
+            } else {
+                alert("Utilizador ou palavra-passe incorretos.");
+            }
+        }
+    </script>
+</body>
+</html>
